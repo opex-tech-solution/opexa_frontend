@@ -2,7 +2,7 @@ import { ArrowLeft, KeyRound, Smartphone, UserRound, Building2, Check, Eye } fro
 import { WelcomeCarousel } from "@/components/welcome-carousel";
 import Image from "next/image";
 
-export type AuthScreen = "1.1" | "1.2" | "1.3" | "1.4" | "1.5" | "1.6" | "1.7" | "1.8" | "2.1" | "2.2" | "2.3" | "2.4" | "2.5" | "2.6" | "2.7" | "3.1" | "3.2" | "3.3" | "3.4" | "3.5" | "3.6" | "3.7" | "3.8" | "3.9" | "3.10" | "3.11" | "3.12" | "3.13" | "3.14a" | "3.14b" | "3.14c" | "3.15a" | "3.15" | "3.15c" | "3.16" | "3.16c" | "3.17" | "4.1" | "4.1b" | "4.2" | "4.3" | "4.4" | "4.5" | "4.6" | "4.7" | "4.8" | "4.9" | "4.10" | "4.11" | "4.12" | "4.13" | "4.14";
+export type AuthScreen = "1.1" | "1.2" | "1.3" | "1.4" | "1.5" | "1.6" | "1.7" | "1.8" | "2.1" | "2.2" | "2.3" | "2.4" | "2.5" | "2.6" | "2.7" | "3.1" | "3.2" | "3.3" | "3.4" | "3.5" | "3.6" | "3.7" | "3.8" | "3.9" | "3.10" | "3.11" | "3.12" | "3.13" | "3.14a" | "3.14b" | "3.14c" | "3.15a" | "3.15" | "3.15c" | "3.16" | "3.16c" | "3.17" | "4.1" | "4.1b" | "4.2" | "4.3" | "4.4" | "4.5" | "4.6" | "4.7" | "4.8" | "4.9" | "4.10" | "4.11" | "4.12" | "4.13" | "4.14" | "6.1" | "6.2" | "6.3" | "6.3b" | "6.4" | "6.5" | "6.6" | "6.6b" | "6.6c" | "6.6d" | "6.7" | "6.8" | "6.9" | "6.10" | "6.11a" | "6.11" | "6.12" | "6.12b" | "6.12c" | "6.12d" | "6.12e" | "6.12f" | "6.12g" | "6.13" | "8.1" | "8.1b" | "8.2" | "8.3" | "8.4" | "8.5" | "8.6";
 
 const screens: Record<AuthScreen, { title: string; description: string }> = {
   "1.1": { title: "What you really know", description: "Find out what you can actually do, block by block." },
@@ -57,6 +57,37 @@ const screens: Record<AuthScreen, { title: string; description: string }> = {
   "4.12": { title: "Check one more thing", description: "Question 1 of 2." },
   "4.13": { title: "Check one more thing", description: "Question 2 of 2." },
   "4.14": { title: "Building", description: "Taking away into negative numbers is still the block to build." },
+  "6.1": { title: "Lesson · Start", description: "Add & subtract integers." },
+  "6.2": { title: "Lesson · Have a go", description: "Add & subtract integers." },
+  "6.3": { title: "Lesson · The idea", description: "Add & subtract integers." },
+  "6.3b": { title: "Lesson · The idea", description: "Listening." },
+  "6.4": { title: "Lesson · Watch", description: "Add & subtract integers." },
+  "6.5": { title: "Lesson · What if", description: "Add & subtract integers." },
+  "6.6": { title: "Lesson · Practise", description: "Add & subtract integers." },
+  "6.6b": { title: "Lesson · Practise", description: "Hint open." },
+  "6.6c": { title: "Lesson · Practise", description: "Not quite." },
+  "6.6d": { title: "Lesson · Practise", description: "That's it." },
+  "6.7": { title: "Lesson · Think", description: "Add & subtract integers." },
+  "6.8": { title: "Lesson · Check", description: "On your own." },
+  "6.9": { title: "Lesson · Result", description: "Add & subtract integers is now Solid." },
+  "6.10": { title: "Start a different way", description: "Pick how this lesson starts." },
+  "6.11a": { title: "Pause this lesson?", description: "Your place is saved." },
+  "6.11": { title: "Lesson paused", description: "Pick up where you left off." },
+  "6.12": { title: "Teach me · What it is", description: "Add & subtract integers." },
+  "6.12b": { title: "Teach me · Listen", description: "Reading aloud." },
+  "6.12c": { title: "Teach me · Why it matters", description: "Add & subtract integers." },
+  "6.12d": { title: "Teach me · Everyday life", description: "Add & subtract integers." },
+  "6.12e": { title: "Teach me · Step by step", description: "Add & subtract integers." },
+  "6.12f": { title: "Teach me · Another example", description: "Add & subtract integers." },
+  "6.12g": { title: "Teach me · Watch out", description: "Add & subtract integers." },
+  "6.13": { title: "Teach me · Quick check", description: "Add & subtract integers." },
+  "8.1": { title: "Offline · Today", description: "Your learning is saved on this device." },
+  "8.1b": { title: "Offline · needs the internet", description: "Some account changes need an internet connection." },
+  "8.2": { title: "Couldn’t save · check", description: "Your progress may not be saved on this device." },
+  "8.3": { title: "Saved progress couldn’t be read", description: "Try again or start fresh." },
+  "8.4": { title: "Screen didn’t load · Map", description: "Your progress is safe on this device." },
+  "8.5": { title: "Low-data mode · Today", description: "Use less data while you learn." },
+  "8.6": { title: "Low-data mode · lesson Watch", description: "Tap to play when you’re ready." },
 };
 
 function Brand({ light = false }: { light?: boolean }) {

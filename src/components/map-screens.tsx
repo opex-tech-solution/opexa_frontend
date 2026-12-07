@@ -6,6 +6,7 @@ import {
   LifeBuoy, ListOrdered, Lock, Map as MapIcon, Play, Star, TrendingUp, X,
 } from "lucide-react";
 import {useAppGo} from "@/lib/use-app-go";
+import { EdgeFailureCard } from "@/components/edge-error-screen";
 
 /* ================= Shell ================= */
 
@@ -27,8 +28,8 @@ function Sidebar({go, learner}: {go: (s: string, param?: string) => void; learne
       onClick={() => {
         if (it.key === "map") go("3.16");
         else if (it.key === "notifications") go("4.6");
-        else if (it.key === "help") go("4.7");
-        else if (it.key === "readiness") go("4.8");
+        else if (it.key === "help") go("7.15");
+        else if (it.key === "readiness") go("7.1");
         else go("4.2");
       }}>
       <it.icon/><span className="lbl">{it.label}</span>{it.badge ? <span className="badge">{it.badge}</span> : null}
@@ -41,7 +42,7 @@ function Sidebar({go, learner}: {go: (s: string, param?: string) => void; learne
       <div className="td-nav-sep"/>
       <nav className="td-nav" aria-label="More">{bottom.map(item)}</nav>
       <div className="td-spacer"/>
-      <button type="button" className="td-profile" onClick={() => go("4.7")}>
+      <button type="button" className="td-profile" onClick={() => go("7.5")}>
         <span className="avatar">{learner.initials}</span>
         <span className="txt"><b>{learner.name}</b><small>{learner.sub}</small></span>
       </button>
@@ -267,7 +268,7 @@ function RightAfterJss2({to}: {to: (v: string) => void}) {
       <NextBlockCard over="Build next" name="Add & subtract integers" state="building"
         body="Fixing this makes multiply & divide integers, simplifying and one-step equations easier."
         buttons={<>
-          <button type="button" className="td-pill white" onClick={() => to("/check?new=1")}>Start</button>
+          <button type="button" className="td-pill white" onClick={() => to("/lesson?s=6.1")}>Start</button>
           <button type="button" className="why" onClick={() => to("/today/why")}><CircleHelp size={16}/>Why this block?</button>
         </>} />
       <ChangesCard title="Nothing has moved yet">
@@ -309,7 +310,7 @@ function RightMasteredSs1({to}: {to: (v: string) => void}) {
       <LearningListCard sub="4 topics to learn. Next: Simplifying" onOpen={() => to("5.6")}/>
       <NextBlockCard over="Next block" name="Harder equations" state="unchecked"
         body="Looking good so far. One lesson will make this Solid."
-        buttons={<button type="button" className="td-pill white" onClick={() => to("/check?new=1")}>Start</button>} />
+        buttons={<button type="button" className="td-pill white" onClick={() => to("/lesson?s=6.1")}>Start</button>} />
       <ChangesCard title="Since your first check: 1 block moved up">
         <MoveRow from="solid" to="mastered" name="One-step equations" status="is now Mastered"/>
       </ChangesCard>
@@ -443,7 +444,7 @@ function PanelBuilding({to}: {to: (v: string) => void}) {
         <Journey doneThrough={1} note1="Next: Teach me, then a lesson." note2="Next lesson starts: try it first."/>
       </section>
       <div className="p-cta">
-        <button type="button" className="td-pill primary" onClick={() => to("/check?new=1")}>Teach me this topic<Play/></button>
+        <button type="button" className="td-pill primary" onClick={() => to("/lesson?s=6.12")}>Teach me this topic<Play/></button>
       </div>
       <section>
         <p className="p-sec" style={{marginBottom: 8}}>What shows this</p>
@@ -472,7 +473,7 @@ function PanelMastered({to}: {to: (v: string) => void}) {
         <Journey doneThrough={4} note1="Next: a quick check a week after Mastered (due day 8) locks it in." note2="Next lesson starts: try it first."/>
       </section>
       <div className="p-cta">
-        <button type="button" className="p-pill" style={{alignSelf: "stretch", justifyContent: "center"}} onClick={() => to("/check?new=1")}>Go over the teaching<Play/></button>
+        <button type="button" className="p-pill" style={{alignSelf: "stretch", justifyContent: "center"}} onClick={() => to("/lesson?s=6.12")}>Go over the teaching<Play/></button>
       </div>
       <section>
         <p className="p-sec" style={{marginBottom: 8}}>What shows this</p>
@@ -727,4 +728,10 @@ export function MapScreens({view}: {view: MapView}) {
       {isSubject ? <SubjectDialog subject={subject} onClose={() => to("5.2")}/> : null}
     </div>
   );
+}
+
+export function MapLoadErrorScreen() {
+  const router = useRouter();
+  const go = (s: string) => router.push(s === "4.2" ? "/today" : "/map");
+  return <div className="td td-shell"><Sidebar go={go} learner={LEARNER}/><main className="td-workspace mp-workspace mp-error-view"><h1 className="mp-title">Map</h1><div className="mp-error-card"><EdgeFailureCard kind="load" onRetry={()=>window.location.reload()} onDismiss={()=>router.push("/today")}/></div></main></div>;
 }

@@ -13,11 +13,11 @@ const subscribe = () => () => {};
 const getSaved = () => sessionStorage.getItem(STORAGE_KEY) as CheckScreen | null;
 const getServerSaved = () => null;
 
-function CheckWizard({ isNew }: { isNew: boolean }) {
+function CheckWizard({ isNew, saveWarning, initialStep }: { isNew: boolean; saveWarning: boolean; initialStep: CheckScreen | null }) {
   const router = useRouter();
   const saved = useSyncExternalStore(subscribe, getSaved, getServerSaved);
   const [override, setOverride] = useState<CheckScreen | null>(null);
-  const step = override ?? (isNew ? "3.1" : saved ?? "3.1");
+  const step = override ?? initialStep ?? (isNew ? "3.1" : saved ?? "3.1");
 
   useEffect(() => {
     if (isNew) sessionStorage.removeItem(STORAGE_KEY);
@@ -36,12 +36,15 @@ function CheckWizard({ isNew }: { isNew: boolean }) {
   };
   const onPause = (s: CheckScreen) => sessionStorage.setItem(STORAGE_KEY, s);
 
-  return <FirstCheckScreens screen={step} go={go} onPause={onPause} />;
+  return <FirstCheckScreens screen={step} go={go} onPause={onPause} saveWarning={saveWarning} />;
 }
 
 function CheckRouter() {
   const params = useSearchParams();
-  return <CheckWizard key={params.get("new") === "1" ? "new" : "resume"} isNew={params.get("new") === "1"} />;
+  const initial = params.get("s");
+  const initialStep = initial?.startsWith("3.") ? initial as CheckScreen : null;
+  const saveWarning = params.get("edge") === "save";
+  return <CheckWizard key={`${params.get("new") === "1" ? "new" : "resume"}-${initialStep ?? ""}-${saveWarning}`} isNew={params.get("new") === "1"} initialStep={initialStep} saveWarning={saveWarning} />;
 }
 
 export default function CheckPage() {

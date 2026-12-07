@@ -14,7 +14,7 @@ type Outcome = "building" | "practice" | "uncertain";
 const choiceAnswers = ["x = 7", "x = 17", "x = −7", "x = 5"];
 const workingAnswers = ["Took 9 away from both sides", "Added 9 to both sides", "Divided both sides by 2 first"];
 
-export function FirstCheckScreens({ screen, go, onPause }: { screen: CheckScreen; go: (screen: AuthScreen) => void; onPause?: (screen: CheckScreen) => void }) {
+export function FirstCheckScreens({ screen, go, onPause, saveWarning = false }: { screen: CheckScreen; go: (screen: AuthScreen) => void; onPause?: (screen: CheckScreen) => void; saveWarning?: boolean }) {
   const [answer, setAnswer] = useState("");
   const [numberAnswer, setNumberAnswer] = useState("");
   const [confidence, setConfidence] = useState("Fairly sure");
@@ -89,8 +89,9 @@ export function FirstCheckScreens({ screen, go, onPause }: { screen: CheckScreen
     return null;
   };
 
-  return <main className="first-check-shell h-screen max-h-screen" onKeyDown={onKeyDown} tabIndex={0}>
+  return <main className={`first-check-shell h-screen max-h-screen${saveWarning ? " has-save-warning" : ""}`} onKeyDown={onKeyDown} tabIndex={0}>
     <header className="first-check-topbar"><Button variant="ghost" size="icon" aria-label="Take a break" onClick={showBreak}><X/></Button>{screen !== "3.1" && <div className="check-progress"><b>{minutes}</b><div><i style={{width:`${progress}%`}}/></div></div>}</header>
+    {saveWarning ? <div className="first-check-save-banner"><span>⚠</span>We couldn’t save on this device. Your progress will be lost when you close OpexA. Private browsing or a full device can cause this.</div> : null}
     <section className={`first-check-body${screen === "3.1" ? " intro-body" : ""}`}>{renderContent()}</section>
     <footer className="first-check-footer">{isQuestion ? hint : <span><kbd>ENTER</kbd> to continue <kbd>ESC</kbd> to take a break</span>}{screen === "3.1" && mainAction("Let’s start", () => go("3.2"))}</footer>
     <Dialog open={isBreakOpen} onOpenChange={(open) => { if (!open) continueBreak(); else setBreakOpen(true); }}><DialogContent className="break-dialog" showCloseButton={false}><DialogHeader><DialogTitle>Take a break?</DialogTitle><DialogDescription>Your answers are saved on this device. You can pick up from this exact question later.</DialogDescription></DialogHeader><DialogFooter className="break-actions"><Button variant="secondary" onClick={takeBreak}>Take a break</Button><Button className="primary" onClick={continueBreak}>Keep going</Button></DialogFooter></DialogContent></Dialog>

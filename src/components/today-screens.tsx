@@ -1,13 +1,14 @@
 "use client";
 
 import {useState, type ReactNode} from "react";
+import {useRouter} from "next/navigation";
 import type {LucideIcon} from "lucide-react";
 import type {AuthScreen} from "@/components/auth-layout";
 import {
   ArrowUpRight, Bell, BookOpen, Check, ChevronRight, CircleHelp,
   FileText, GraduationCap, House, Info, Layers, Layers3, LifeBuoy,
   Lock, Map as MapIcon, Newspaper, PartyPopper, Search, SlidersHorizontal,
-  Sparkles, Star, TrendingUp, X,
+  Sparkles, Star, Target, TrendingUp, WifiOff, X,
 } from "lucide-react";
 
 type Go = (s: AuthScreen, param?: string) => void;
@@ -25,19 +26,20 @@ const navBottom = [
 const LEARNER = {name: "Amaka Obi", sub: "JSS2 · Government Secondary School, Garki", initials: "AO"};
 
 /* ---------- Brick ---------- */
-type BrickState = "unchecked" | "building" | "solid" | "mastered" | "locked" | "unsure";
+export type BrickState = "unchecked" | "building" | "solid" | "mastered" | "locked" | "unsure";
 const GLYPHS: Record<BrickState, string> = {unchecked: "?", building: "", solid: "", mastered: "", locked: "", unsure: "•••"};
-function Brick({state, size}: {state: BrickState; size: "sm" | "md" | "lg"}) {
+export function Brick({state, size}: {state: BrickState; size: "sm" | "md" | "lg"}) {
   return <span className={`td-brick s-${state} ${size}`} aria-hidden><span className="glyph">{GLYPHS[state] ? GLYPHS[state] : state === "mastered" ? <Star fill="currentColor" strokeWidth={0}/> : state === "locked" ? <Lock fill="currentColor" strokeWidth={0}/> : state === "solid" ? <span style={{width:"55%",height:"55%",borderRadius:"50%",background:"rgba(255,255,255,.28)",display:"block"}}/> : null}</span></span>;
 }
 
 /* ---------- Sidebar ---------- */
-function Sidebar({go, activeNav}: {go: Go; activeNav: string}) {
+function Sidebar({go, activeNav, mapBeforeCheck = false}: {go: Go; activeNav: string; mapBeforeCheck?: boolean}) {
+  const router = useRouter();
   const goNav = (k: string) => {
-    if (k === "map") go("3.16");
+    if (k === "map") mapBeforeCheck ? router.push("/map?view=5.1") : go("3.16");
     else if (k === "notifications") go("4.6");
-    else if (k === "help") go("4.7");
-    else if (k === "readiness") go("4.8");
+    else if (k === "help") go("7.15" as AuthScreen);
+    else if (k === "readiness") go("7.1" as AuthScreen);
     else go("4.2");
   };
   const item = (it: typeof navItems[number], badge?: number) => (
@@ -56,7 +58,7 @@ function Sidebar({go, activeNav}: {go: Go; activeNav: string}) {
         {navBottom.map((it) => item(it, it.key === "notifications" ? 1 : undefined))}
       </nav>
       <div className="td-spacer"/>
-      <button type="button" className="td-profile" onClick={() => go("4.7")}>
+      <button type="button" className="td-profile" onClick={() => go("7.5" as AuthScreen)}>
         <span className="avatar">{LEARNER.initials}</span>
         <span className="txt"><b>{LEARNER.name}</b><small>{LEARNER.sub}</small></span>
       </button>
@@ -122,7 +124,7 @@ function PlanCard({go, variant = "foundation"}: {go: Go; variant?: "foundation" 
         </div>
       </div>
       <div className="buttons">
-        <button type="button" className="td-pill white" onClick={() => go("4.9")}>Start</button>
+        <button type="button" className="td-pill white" onClick={() => go("6.12")}>Start</button>
         <button type="button" className="td-pill ghost" onClick={() => go("4.2")}>Not today</button>
       </div>
     </section>
@@ -445,7 +447,7 @@ function QuickCheck({go, screen, learner}: {go: Go; screen: string; learner: "To
         <div className="td-result-foot">
           <button type="button" className="td-pill soft" style={{height:52}} onClick={() => go("3.16")}>See it on my map</button>
           <span className="spacer"/>
-          <button type="button" className="td-pill primary" onClick={() => go(building ? "4.2" : "4.2")}>{building ? "Start learning it" : "Back to Today"}</button>
+          <button type="button" className="td-pill primary" onClick={() => go(building ? "6.1" : "4.2")}>{building ? "Start learning it" : "Back to Today"}</button>
         </div>
       </div>
     );
@@ -498,7 +500,8 @@ const DASH: Record<string, {date: string; title: string}> = {
   "4.8": {date: "TUESDAY 3 NOVEMBER", title: "Good evening, Amaka"},
 };
 
-function Dashboard({screen, go, overlay}: {screen: string; go: Go; overlay?: ReactNode}) {
+function Dashboard({screen, go, overlay, offline = false, lowData = false}: {screen: string; go: Go; overlay?: ReactNode; offline?: boolean; lowData?: boolean}) {
+  const router = useRouter();
   const d = DASH[screen];
   const bell = (
     <button type="button" className="td-icon-btn" style={{position:"relative"}} onClick={() => go("4.6")} aria-label="Notifications">
@@ -509,15 +512,15 @@ function Dashboard({screen, go, overlay}: {screen: string; go: Go; overlay?: Rea
   if (screen === "4.1" || screen === "4.1b") {
     const partway = screen === "4.1b";
     return (
-      <div className="td td-shell">
-        <Sidebar go={go} activeNav="today"/>
+      <div className={`td td-shell${lowData ? " low-data-mode" : ""}`}>
+        <Sidebar go={go} activeNav="today" mapBeforeCheck/>
         <main className="td-workspace">
-          <PageHead {...d} bell={bell}/>
+          <PageHead {...d} bell={<>{lowData ? <span className="td-low-data-pill"><WifiOff size={14}/>Low-data mode on</span> : null}{bell}</>}/>
           <div className="td-columns">
             <div className="td-col">
               {partway ? (
                 <section className="td-start-card" aria-label="Continue your check">
-                  <img className="art" src="/artwork/illustration-start-check.png" alt=""/>
+                  {lowData ? <div className="art low-data-art"><Target size={40}/></div> : <img className="art" src="/artwork/illustration-start-check.png" alt=""/>}
                   <div className="txt">
                     <span className="tag">4 OF 12 ANSWERED</span>
                     <h2>Pick up where you left off</h2>
@@ -552,9 +555,10 @@ function Dashboard({screen, go, overlay}: {screen: string; go: Go; overlay?: Rea
 
   if (screen === "4.2") {
     return (
-      <div className="td td-shell">
+      <div className={`td td-shell${offline ? " offline-mode" : ""}`}>
         <Sidebar go={go} activeNav="today"/>
-        <main className="td-workspace">
+        <main className={`td-workspace${offline ? " offline-view" : ""}`}>
+          {offline ? <div className="td-state-banner"><WifiOff size={16}/>Offline. Everything you do is saved on this device.</div> : null}
           <PageHead {...d} bell={bell}/>
           <div className="td-columns">
             <div className="td-col">
@@ -613,6 +617,9 @@ function Dashboard({screen, go, overlay}: {screen: string; go: Go; overlay?: Rea
                 <div className="td-label-row"><b>Today’s plan</b><span className="spacer"/><button type="button" className="link" onClick={() => {}}>3 of 3 lessons done</button></div>
                 <AlsoCards variant="done"/>
               </section>
+              <button type="button" className="td-term-report-card" onClick={()=>router.push("/me?s=7.17")}>
+                <span className="td-term-report-icon"><FileText/></span><span><b>Your first term report is ready</b><small>See your map and what changed this term</small></span><ChevronRight/>
+              </button>
             </div>
             <div className="td-col right">
               <WeekCard count="3" lessons="3 lessons" todayIdx={2}/>
@@ -629,7 +636,7 @@ function Dashboard({screen, go, overlay}: {screen: string; go: Go; overlay?: Rea
   return null;
 }
 
-export function TodayScreens({screen, go, track}: {screen: string; go: Go; track?: string}) {
+export function TodayScreens({screen, go, track, offline = false, lowData = false}: {screen: string; go: Go; track?: string; offline?: boolean; lowData?: boolean}) {
   if (["4.9", "4.10", "4.11", "4.12", "4.13", "4.14"].includes(screen)) {
     const learner = ["4.9", "4.10", "4.11"].includes(screen) ? "Tobi" : "Amaka";
     return <QuickCheck go={go} screen={screen} learner={learner}/>;
@@ -640,6 +647,6 @@ export function TodayScreens({screen, go, track}: {screen: string; go: Go; track
     "4.7": {base: "4.1b", node: <TrackInfoDialog go={go} track={track}/>},
   };
   const o = overlays[screen];
-  if (o) return <Dashboard screen={o.base} go={go} overlay={o.node}/>;
-  return <Dashboard screen={screen} go={go}/>;
+  if (o) return <Dashboard screen={o.base} go={go} overlay={o.node} offline={offline} lowData={lowData}/>;
+  return <Dashboard screen={screen} go={go} offline={offline} lowData={lowData}/>;
 }
