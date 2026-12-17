@@ -4,6 +4,7 @@ import {useState, type ReactNode} from "react";
 import {useRouter} from "next/navigation";
 import type {LucideIcon} from "lucide-react";
 import type {AuthScreen} from "@/components/auth-layout";
+import type {TodayData, WhatOpexaKnows} from "@/lib/types";
 import {
   ArrowUpRight, Bell, BookOpen, Check, ChevronRight, CircleHelp,
   FileText, GraduationCap, House, Info, Layers, Layers3, LifeBuoy,
@@ -32,9 +33,12 @@ export function Brick({state, size}: {state: BrickState; size: "sm" | "md" | "lg
   return <span className={`td-brick s-${state} ${size}`} aria-hidden><span className="glyph">{GLYPHS[state] ? GLYPHS[state] : state === "mastered" ? <Star fill="currentColor" strokeWidth={0}/> : state === "locked" ? <Lock fill="currentColor" strokeWidth={0}/> : state === "solid" ? <span style={{width:"55%",height:"55%",borderRadius:"50%",background:"rgba(255,255,255,.28)",display:"block"}}/> : null}</span></span>;
 }
 
+type LiveLearner = {name: string; sub: string; initials: string};
+
 /* ---------- Sidebar ---------- */
-function Sidebar({go, activeNav, mapBeforeCheck = false}: {go: Go; activeNav: string; mapBeforeCheck?: boolean}) {
+function Sidebar({go, activeNav, mapBeforeCheck = false, learner}: {go: Go; activeNav: string; mapBeforeCheck?: boolean; learner?: LiveLearner}) {
   const router = useRouter();
+  const L = learner ?? LEARNER;
   const goNav = (k: string) => {
     if (k === "map") mapBeforeCheck ? router.push("/map?view=5.1") : go("3.16");
     else if (k === "notifications") go("4.6");
@@ -59,8 +63,8 @@ function Sidebar({go, activeNav, mapBeforeCheck = false}: {go: Go; activeNav: st
       </nav>
       <div className="td-spacer"/>
       <button type="button" className="td-profile" onClick={() => go("7.5" as AuthScreen)}>
-        <span className="avatar">{LEARNER.initials}</span>
-        <span className="txt"><b>{LEARNER.name}</b><small>{LEARNER.sub}</small></span>
+        <span className="avatar">{L.initials}</span>
+        <span className="txt"><b>{L.name}</b><small>{L.sub}</small></span>
       </button>
     </aside>
   );
@@ -72,7 +76,7 @@ function PageHead({date, title, bell}: {date: string; title: string; bell?: Reac
 }
 
 /* ---------- Brick tile inside plan card ---------- */
-function PlanCard({go, variant = "foundation"}: {go: Go; variant?: "foundation" | "quick" | "unsure"}) {
+function PlanCard({go, variant = "foundation", topicName}: {go: Go; variant?: "foundation" | "quick" | "unsure"; topicName?: string}) {
   if (variant === "quick") {
     return (
       <section className="td-plan-card" aria-label="Next up">
@@ -116,8 +120,8 @@ function PlanCard({go, variant = "foundation"}: {go: Go; variant?: "foundation" 
       <div className="main">
         <span className="brick-tile"><Brick state="building" size="lg"/></span>
         <div className="txt">
-          <h3>Add & subtract integers</h3>
-          <p>Fixing this makes multiply & divide integers, simplifying and one-step equations easier.</p>
+          <h3>{topicName ?? "Add & subtract integers"}</h3>
+          <p>Fixing this makes multiply &amp; divide integers, simplifying and one-step equations easier.</p>
           <span className="why"><Search size={14}/>Fixing this helps with this week&rsquo;s topic: linear equations.</span>
           <span className="way"><ArrowUpRight size={14}/>Starts: try it first</span>
           <span className="meta">About 10 min · Works offline</span>
@@ -500,9 +504,15 @@ const DASH: Record<string, {date: string; title: string}> = {
   "4.8": {date: "TUESDAY 3 NOVEMBER", title: "Good evening, Amaka"},
 };
 
-function Dashboard({screen, go, overlay, offline = false, lowData = false}: {screen: string; go: Go; overlay?: ReactNode; offline?: boolean; lowData?: boolean}) {
+function Dashboard({screen, go, overlay, offline = false, lowData = false, liveLearner, todayData}: {screen: string; go: Go; overlay?: ReactNode; offline?: boolean; lowData?: boolean; liveLearner?: LiveLearner; todayData?: TodayData}) {
   const router = useRouter();
-  const d = DASH[screen];
+  const L = liveLearner ?? LEARNER;
+  const firstName = L.name.split(" ")[0];
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+  const now = new Date();
+  const dateStr = now.toLocaleDateString("en-GB", {weekday:"long", day:"numeric", month:"long"}).toUpperCase();
+  const d = DASH[screen] ? {...DASH[screen], date: dateStr, title: `${greeting}, ${firstName}`} : {date: dateStr, title: `${greeting}, ${firstName}`};
   const bell = (
     <button type="button" className="td-icon-btn" style={{position:"relative"}} onClick={() => go("4.6")} aria-label="Notifications">
       <Bell/><span className="badge" style={{position:"absolute",top:-4,right:-4,minWidth:18,height:18,padding:"0 5px",borderRadius:999,background:"var(--td-amber)",color:"#fff",fontSize:11,fontWeight:700,lineHeight:"18px",display:"inline-flex",alignItems:"center",justifyContent:"center"}}>1</span>
@@ -513,7 +523,7 @@ function Dashboard({screen, go, overlay, offline = false, lowData = false}: {scr
     const partway = screen === "4.1b";
     return (
       <div className={`td td-shell${lowData ? " low-data-mode" : ""}`}>
-        <Sidebar go={go} activeNav="today" mapBeforeCheck/>
+        <Sidebar go={go} activeNav="today" mapBeforeCheck learner={L}/>
         <main className="td-workspace">
           <PageHead {...d} bell={<>{lowData ? <span className="td-low-data-pill"><WifiOff size={14}/>Low-data mode on</span> : null}{bell}</>}/>
           <div className="td-columns">
@@ -556,13 +566,13 @@ function Dashboard({screen, go, overlay, offline = false, lowData = false}: {scr
   if (screen === "4.2") {
     return (
       <div className={`td td-shell${offline ? " offline-mode" : ""}`}>
-        <Sidebar go={go} activeNav="today"/>
+        <Sidebar go={go} activeNav="today" learner={L}/>
         <main className={`td-workspace${offline ? " offline-view" : ""}`}>
           {offline ? <div className="td-state-banner"><WifiOff size={16}/>Offline. Everything you do is saved on this device.</div> : null}
           <PageHead {...d} bell={bell}/>
           <div className="td-columns">
             <div className="td-col">
-              <PlanCard go={go}/>
+              <PlanCard go={go} topicName={todayData?.next_topic?.name}/>
               <section aria-label="Also today" style={{display:"flex",flexDirection:"column",gap:16}}>
                 <div className="td-label-row"><b>Also today</b><span className="spacer"/><span>0 of 3 lessons done</span></div>
                 <AlsoCards variant="mid"/>
@@ -584,7 +594,7 @@ function Dashboard({screen, go, overlay, offline = false, lowData = false}: {scr
     const unsure = screen === "4.4";
     return (
       <div className="td td-shell">
-        <Sidebar go={go} activeNav="today"/>
+        <Sidebar go={go} activeNav="today" learner={L}/>
         <main className="td-workspace">
           <PageHead {...d} bell={bell}/>
           <div className="td-columns">
@@ -607,7 +617,7 @@ function Dashboard({screen, go, overlay, offline = false, lowData = false}: {scr
   if (screen === "4.8") {
     return (
       <div className="td td-shell">
-        <Sidebar go={go} activeNav="today"/>
+        <Sidebar go={go} activeNav="today" learner={L}/>
         <main className="td-workspace">
           <PageHead {...d} bell={bell}/>
           <div className="td-columns">
@@ -636,7 +646,13 @@ function Dashboard({screen, go, overlay, offline = false, lowData = false}: {scr
   return null;
 }
 
-export function TodayScreens({screen, go, track, offline = false, lowData = false}: {screen: string; go: Go; track?: string; offline?: boolean; lowData?: boolean}) {
+export function TodayScreens({screen, go, track, offline = false, lowData = false, todayData, profile}: {screen: string; go: Go; track?: string; offline?: boolean; lowData?: boolean; todayData?: TodayData; profile?: WhatOpexaKnows}) {
+  const liveLearner = profile ? {
+    name: profile.profile.full_name,
+    sub: `${profile.profile.class}${profile.profile.school_name ? " · " + profile.profile.school_name : ""}`,
+    initials: profile.profile.full_name.split(" ").map((w: string) => w[0]).join("").slice(0, 2).toUpperCase(),
+  } : undefined;
+
   if (["4.9", "4.10", "4.11", "4.12", "4.13", "4.14"].includes(screen)) {
     const learner = ["4.9", "4.10", "4.11"].includes(screen) ? "Tobi" : "Amaka";
     return <QuickCheck go={go} screen={screen} learner={learner}/>;
@@ -647,6 +663,6 @@ export function TodayScreens({screen, go, track, offline = false, lowData = fals
     "4.7": {base: "4.1b", node: <TrackInfoDialog go={go} track={track}/>},
   };
   const o = overlays[screen];
-  if (o) return <Dashboard screen={o.base} go={go} overlay={o.node} offline={offline} lowData={lowData}/>;
-  return <Dashboard screen={screen} go={go} offline={offline} lowData={lowData}/>;
+  if (o) return <Dashboard screen={o.base} go={go} overlay={o.node} offline={offline} lowData={lowData} liveLearner={liveLearner} todayData={todayData}/>;
+  return <Dashboard screen={screen} go={go} offline={offline} lowData={lowData} liveLearner={liveLearner} todayData={todayData}/>;
 }

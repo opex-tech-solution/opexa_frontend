@@ -83,9 +83,12 @@ function AnsDisplay() {
 
 /* ================= Shell ================= */
 
-export function LessonScreens({step, lowData = false}: {step: string; lowData?: boolean}) {
+export function LessonScreens({step, lowData = false, onFinish}: {step: string; lowData?: boolean; onFinish?: () => void}) {
   const router = useRouter();
-  const to = (s: string) => router.push(s.startsWith("/") ? s : `/lesson?s=${s}`);
+  const to = (s: string) => {
+    if (s === "6.9") onFinish?.();
+    router.push(s.startsWith("/") ? s : `/lesson?s=${s}`);
+  };
 
   if (step === "6.11") return <PausedToday to={to}/>;
 

@@ -73,7 +73,8 @@
 }
 
 /* OpexA dark appearance — scoped to the product surfaces in this section. */
-html.opexa-dark{color-scheme:dark;--background:oklch(.16 0 0);--foreground:oklch(.94 0 0);--card:oklch(.23 0 0);--card-foreground:oklch(.94 0 0);--popover:oklch(.23 0 0);--popover-foreground:oklch(.94 0 0);--primary:oklch(.72 .12 255);--primary-foreground:oklch(.18 0 0);--secondary:oklch(.28 0 0);--secondary-foreground:oklch(.9 0 0);--muted:oklch(.28 0 0);--muted-foreground:oklch(.72 0 0);--border:oklch(1 0 0 / 13%);--input:oklch(1 0 0 / 16%)}
+html.opexa-dark{color-scheme:dark;--background:oklch(.16 0 0);--foreground:oklch(.94 0 0);--card:oklch(.23 0 0);--card-foreground:oklch(.94 0 0);--popover:oklch(.23 0 0);--popover-foreground:oklch(.94 0 0);--primary:oklch(.72 .12 255);--primary-foreground:oklch(.18 0 0);--secondary:oklch(.28 0 0);--secondary-foreground:oklch(.9 0 0);--muted:oklch(.28 0 0);--muted-foreground:oklch(.72 0 0);--border:oklch(1 0 0 / 13%);--input:oklch(1 0 0 / 16%);--ink:#f8f1eb;--ink-muted:#c7bbb0;--paper:#24190f;--blue:#80b4ff;--link:#80b4ff;--primary-soft:#29354b;--primary-ink:#80b4ff;--brand:#1e77fc}
+html.opexa-dark body{background:#24190f;color:#f8f1eb}
 html.opexa-dark .auth-shell,html.opexa-dark .content-panel{background:#24190f;color:#f8f1eb}
 html.opexa-dark .form-content,html.opexa-dark .narrow,html.opexa-dark .welcome-copy{color:#f8f1eb}
 html.opexa-dark .auth-shell h1,html.opexa-dark .auth-shell h2,html.opexa-dark .auth-shell label{color:#f8f1eb}
@@ -118,4 +119,88 @@ html.opexa-dark .r7-row{border-color:#58483a}
 html.opexa-dark .edge-error-page{background:#24190f;color:#f8f1eb}
 html.opexa-dark .edge-error-card,html.opexa-dark .edge-modal-card{background:#3b2a18;color:#f8f1eb;border-color:#58483a}
 html.opexa-dark .edge-error-card p,html.opexa-dark .edge-modal-card p{color:#c7bbb0}
+
+/* ── Auth / Onboarding surfaces ── */
+html.opexa-dark .tabs{background:#3b2a18;border-color:#58483a}
+html.opexa-dark .tabs button{color:#c7bbb0}
+html.opexa-dark .tabs button.active{background:#4a3520;color:#f8f1eb;box-shadow:none}
+html.opexa-dark .path-option{background:#3b2a18;border-color:#58483a}
+html.opexa-dark .path-option.selected{background:#29354b;border-color:#80b4ff}
+html.opexa-dark .path-option small{color:#c7bbb0}
+html.opexa-dark .shared{background:#3b2a18;border-color:#58483a}
+html.opexa-dark .shared small{color:#c7bbb0}
+html.opexa-dark .choice-pill{background:#3b2a18!important;color:#f8f1eb!important;border-color:#58483a!important}
+html.opexa-dark .choice-pill.selected{background:#29354b!important;color:#80b4ff!important;border-color:#80b4ff!important}
+html.opexa-dark .auth-select{background:#3b2a18;color:#f8f1eb;border-color:#58483a}
+html.opexa-dark .school-match{background:#29354b;color:#80b4ff}
+html.opexa-dark .school-match small{color:#c7bbb0}
+html.opexa-dark .guardian-card{background:#3b2a18;border-color:#58483a}
+html.opexa-dark .guardian-card>b small{color:#c7bbb0}
+html.opexa-dark .guardian-card p{color:#c7bbb0}
+html.opexa-dark .ready-card{background:#3b2a18;box-shadow:none}
+html.opexa-dark .code-help{background:#29354b;color:#c7bbb0}
+html.opexa-dark .number-pad button{background:#3b2a18;color:#f8f1eb}
+html.opexa-dark .number-pad button:hover{background:#4a3520}
+html.opexa-dark .dial{background:#3b2a18;border-color:#58483a}
+html.opexa-dark .code-boxes input{background:#3b2a18}
+html.opexa-dark .fine{color:#c7bbb0}
+html.opexa-dark .intro,.opexa-dark .sub{color:#c7bbb0}
+html.opexa-dark .hint{color:#c7bbb0}
+html.opexa-dark .form-footer{color:#c7bbb0}
+html.opexa-dark .resend,.opexa-dark .wrong-number{color:#c7bbb0}
+html.opexa-dark .resend b{color:#f8f1eb}
+html.opexa-dark .benefits small,.opexa-dark .shared small{color:#c7bbb0}
+html.opexa-dark .benefits i{background:#3b2a18}
+html.opexa-dark .stepper{color:#c7bbb0}
+html.opexa-dark .stepper span{background:#3b2a18;border-color:#58483a}
+html.opexa-dark .onboarding-lower{color:#c7bbb0}
+
+/* ── First-check footer background ── */
+html.opexa-dark .first-check-footer{background:#3b2a18}
+
+/* ── Today dashboard ── */
+html.opexa-dark .td-icon-btn{background:#3b2a18;color:#f8f1eb;box-shadow:none}
+html.opexa-dark .td-kbd{background:#3b2a18;color:#c7bbb0;border-color:#58483a}
+html.opexa-dark .td-pill.white{background:#3b2a18;color:#80b4ff}
+html.opexa-dark .td-chip{background:#3b2a18;color:#f8f1eb;border-color:#58483a}
+html.opexa-dark .td-chip.selected{background:#29354b;color:#80b4ff;border-color:#80b4ff}
+html.opexa-dark .td-day .tile{background:#3b2a18}
+html.opexa-dark .td-day.today .tile{background:#24190f;border-color:#80b4ff}
+html.opexa-dark .td-panel{background:#3b2a18;color:#f8f1eb;box-shadow:-12px 0 20px rgba(0,0,0,.3)}
+html.opexa-dark .td-panel-head{background:#3b2a18;border-color:#58483a}
+html.opexa-dark .td-notif .icon-tile{background:#24190f}
+html.opexa-dark .td-topic-card h3{color:#f8f1eb}
+html.opexa-dark .td-label-row>b{color:#f8f1eb}
+
+/* ── Map right-column cards ── */
+html.opexa-dark .mp-card{background:#3b2a18;color:#f8f1eb;box-shadow:0 8px 22px rgba(0,0,0,.18)}
+html.opexa-dark .mp-card>.cap{color:#f8f1eb}
+html.opexa-dark .mp-card>.sub,.opexa-dark .mp-card .foot{color:#c7bbb0}
+html.opexa-dark .mp-seg button.on{background:#4a3520;color:#f8f1eb;box-shadow:none}
+html.opexa-dark .mp-topics .row{color:#f8f1eb}
+html.opexa-dark .mp-ll-row{background:#3b2a18;border-color:#58483a;color:#f8f1eb}
+
+/* ── Readiness / Me ── */
+html.opexa-dark .r7-segment{background:#3b2a18}
+html.opexa-dark .r7-segment button.selected{background:#4a3520;color:#f8f1eb;box-shadow:none}
+html.opexa-dark .r7-role-list,html.opexa-dark .r7-promises,html.opexa-dark .r7-report-rows{background:#3b2a18}
+html.opexa-dark .r7-role-list>div,html.opexa-dark .r7-promises>div,html.opexa-dark .r7-report-rows>div{border-color:#58483a}
+html.opexa-dark .r7-role-list p,html.opexa-dark .r7-promises p,html.opexa-dark .r7-report-rows p{background:transparent;color:#c7bbb0}
+html.opexa-dark .r7-term-list>button{background:#3b2a18;border-color:#58483a}
+html.opexa-dark .r7-report-map{background:#3b2a18}
+html.opexa-dark .r7-inline-callout{background:#3b2a18;color:#f8f1eb}
+html.opexa-dark .r7-inline-callout p{background:transparent;color:#c7bbb0}
+html.opexa-dark .r7-close{background:#24190f}
+html.opexa-dark .r7-family-note{background:#3b2a18}
+html.opexa-dark .r7-family-note p{background:transparent;color:#c7bbb0}
+html.opexa-dark .r7-detail-list>div{border-color:#58483a}
+html.opexa-dark .r7-row{border-color:#58483a}
+html.opexa-dark .r7-panel p{background:#24190f;color:#c7bbb0}
+html.opexa-dark .r7-panel .r7-info-callout p{background:transparent}
+html.opexa-dark .r7-info-callout{background:#29354b}
+html.opexa-dark .r7-info-callout.family{background:#3b2a18}
+html.opexa-dark .r7-panel-toggle{background:#3b2a18;color:#f8f1eb;border-color:#58483a}
+html.opexa-dark .r7-faq-row{border-color:#58483a}
+html.opexa-dark .r7-answer{background:#29354b}
+html.opexa-dark .r7-search input{background:transparent;color:#f8f1eb}
 

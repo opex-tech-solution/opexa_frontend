@@ -6,6 +6,9 @@ import Image from "next/image";
 import {ArrowRight, Bell, BookOpen, Check, ChevronRight, CircleHelp, Eye, FileText, GraduationCap, House, Info, LifeBuoy, LockKeyhole, Map as MapIcon, Moon, Pencil, Search, ShieldCheck, Sparkles, Sun, TrendingUp, UserRound, X} from "lucide-react";
 import { EdgeFailureCard } from "@/components/edge-error-screen";
 import { APPEARANCE_KEY, LOW_DATA_KEY, setAppearance as applyAppearance, setLowData as saveLowData } from "@/lib/preferences";
+import {useAuth} from "@/lib/auth-context";
+import {api} from "@/lib/api";
+import type {WhatOpexaKnows} from "@/lib/types";
 
 type Screen = "7.1"|"7.2"|"7.3"|"7.4"|"7.5"|"7.6"|"7.6b"|"7.7"|"7.8"|"7.8b"|"7.9"|"7.10"|"7.11"|"7.12"|"7.13"|"7.14"|"7.14b"|"7.15"|"7.15b"|"7.16"|"7.17"|"7.18"|"7.19"|"7.20"|"7.21";
 const SCREENS = new Set<Screen>(["7.1","7.2","7.3","7.4","7.5","7.6","7.6b","7.7","7.8","7.8b","7.9","7.10","7.11","7.12","7.13","7.14","7.14b","7.15","7.15b","7.16","7.17","7.18","7.19","7.20","7.21"]);
@@ -20,6 +23,13 @@ const BLOCKS = ["Whole numbers","Negative numbers","Order of operations","Letter
 export function ReadinessScreens({section}:{section:"readiness"|"me"|"help"}) {
   const params = useSearchParams();
   const router = useRouter();
+  const {user} = useAuth();
+  const [profile, setProfile] = useState<WhatOpexaKnows | null>(null);
+  useEffect(() => {
+    if (!user) return;
+    api.get<WhatOpexaKnows>(`/v1/learners/${user.user_id}/what-opexa-knows`).then(setProfile).catch(() => {});
+  }, [user]);
+
   const raw = params.get("s") as Screen | null;
   const first: Screen = section === "readiness" ? "7.1" : section === "me" ? "7.5" : "7.15";
   const screen = raw && SCREENS.has(raw) ? raw : first;
@@ -29,6 +39,11 @@ export function ReadinessScreens({section}:{section:"readiness"|"me"|"help"}) {
   const edgeOfflineDialog = params.get("edge") === "offline-dialog";
   const isOverlay = ["7.4","7.7","7.8","7.8b","7.9","7.10","7.11","7.12","7.13","7.14","7.14b","7.16","7.17","7.18","7.19","7.20","7.21"].includes(screen);
   const base = section === "readiness" ? screen === "7.4" ? "7.1" : screen === "7.3" ? "7.2" : "7.1" : section === "help" ? "7.15" : screen === "7.7"||screen==="7.8"||screen==="7.8b"||screen==="7.9"||screen==="7.10"||screen==="7.11"||screen==="7.12"||screen==="7.13"||screen==="7.14"||screen==="7.14b"||screen==="7.17"||screen==="7.18"||screen==="7.19"||screen==="7.20"||screen==="7.21" ? "7.5" : "7.5";
+
+  const liveInitials = profile ? profile.profile.full_name.split(" ").map((w: string) => w[0]).join("").slice(0, 2).toUpperCase() : STUDENT.initials;
+  const liveName = profile ? profile.profile.full_name : STUDENT.name;
+  const liveSub = profile ? `${profile.profile.class}${profile.profile.school_name ? " · " + profile.profile.school_name : ""}` : `${STUDENT.year} · ${STUDENT.school}`;
+
   return <div className="r7-shell">
     <aside className="r7-side">
       <div className="r7-brand"><Image src="/images/opexa-wordmark-white.svg" width={104} height={34} alt="OpexA"/></div>
@@ -39,10 +54,10 @@ export function ReadinessScreens({section}:{section:"readiness"|"me"|"help"}) {
       </nav>
       <div className="r7-rule"/>
       <nav aria-label="More navigation"><Nav active={active} icon={Bell} text="Notifications" badge onClick={()=>go("7.9")}/><Nav active={active} icon={LifeBuoy} text="Help" onClick={()=>go("7.15")}/></nav>
-      <div className="r7-grow"/><button className="r7-usernav" onClick={()=>go("7.5")}><span className="r7-avatar">{screen==="7.6"||screen==="7.6b"?"TA":STUDENT.initials}</span><span><b>{screen==="7.6"||screen==="7.6b"?"Tobi Adeyemi":STUDENT.name}</b><small>{screen==="7.6"||screen==="7.6b"?"SS1 · Learns at home":"JSS2B · Government Secondary School"}</small></span></button>
+      <div className="r7-grow"/><button className="r7-usernav" onClick={()=>go("7.5")}><span className="r7-avatar">{screen==="7.6"||screen==="7.6b"?"TA":liveInitials}</span><span><b>{screen==="7.6"||screen==="7.6b"?"Tobi Adeyemi":liveName}</b><small>{screen==="7.6"||screen==="7.6b"?"SS1 · Learns at home":liveSub}</small></span></button>
     </aside>
     <main className="r7-main"><div className="r7-scroll"><div className="r7-page">
-      {section === "readiness" ? <Readiness screen={screen} go={go}/> : section === "me" ? <Me screen={screen} go={go}/> : <Help screen={screen} go={go}/>}
+      {section === "readiness" ? <Readiness screen={screen} go={go}/> : section === "me" ? <Me screen={screen} go={go} profile={profile}/> : <Help screen={screen} go={go}/>}
     </div></div></main>
     {isOverlay && <div className="r7-overlay" onMouseDown={(e)=>e.target===e.currentTarget&&go(base as Screen)}><section className="r7-panel" role="dialog" aria-modal="true"><button className="r7-close" onClick={()=>go(base as Screen)} aria-label="Close"><X/></button><Panel screen={screen} go={go}/></section></div>}
     {edgeOfflineDialog && <EdgeFailureCard kind="offline" onRetry={()=>window.location.reload()} onDismiss={()=>router.replace("/me?s=7.5")}/>}
@@ -68,9 +83,13 @@ function Readiness({screen,go}:{screen:Screen;go:(s:string)=>void}) {
 
 function Badge({name,state}:{name:string;state:"unknown"|"building"}){return <span className="r7-badge"><i className={state}>{state==="unknown"?"?":""}</i>{name}</span>}
 function StreamCard({item,count,go,featured=false}:{item:typeof STREAMS[number];count:number;go:(s:string)=>void;featured?:boolean}) {const {name,subjects,total,icon:Icon}=item;return <button className={`r7-stream ${featured?"featured":""}`} onClick={()=>go("7.4")}><div className="r7-stream-title"><span><Icon size={19}/></span><b>{name}</b><ChevronRight size={18}/></div><p>{subjects}</p><div className="r7-count"><b>{count}</b> of {total} <small>blocks in place</small></div><div className="r7-meter"><i style={{width:`${Math.round((count/total)*100)}%`}}/></div><div className="r7-mini-bricks">{BLOCKS.slice(0,featured?14:8).map((b,i)=><i key={b} className={i===1||i===4?"solid":i===2?"building":"unknown"}/>)}</div><small className="r7-next-label">NEXT TO BUILD</small><Badge name="Add & subtract integers" state="building"/><Badge name="Whole numbers" state="unknown"/></button>}
-function Me({screen,go}:{screen:Screen;go:(s:string)=>void}) {
+function Me({screen,go,profile}:{screen:Screen;go:(s:string)=>void;profile?:WhatOpexaKnows|null}) {
   const home=screen==="7.6"||screen==="7.6b";
-  const name=home?"Tobi Adeyemi":"Amaka Obi";
+  const name=home?"Tobi Adeyemi":(profile?.profile.full_name??STUDENT.name);
+  const initials=home?"TA":(profile?profile.profile.full_name.split(" ").map((w:string)=>w[0]).join("").slice(0,2).toUpperCase():STUDENT.initials);
+  const year=home?"SS1":(profile?.profile.class??STUDENT.year);
+  const school=home?"Learns at home":(profile?.profile.school_name??STUDENT.school);
+  const phone=profile?.profile.phone??"+234 803 000 0000";
   const [inviteState,setInviteState]=useState<"pending"|"cancelled">("pending");
   const [inviteNotice,setInviteNotice]=useState("");
   const [appearance,setAppearance]=useState("System");
@@ -78,13 +97,13 @@ function Me({screen,go}:{screen:Screen;go:(s:string)=>void}) {
   useEffect(()=>{setAppearance(window.localStorage.getItem(APPEARANCE_KEY)||"System");setLowData(window.localStorage.getItem(LOW_DATA_KEY)==="on")},[]);
   const [access,setAccess]=useState([false,false,false]);
   return <><Header title="Me"/>
-    <section className="r7-profile-hero"><div className="r7-confetti"/><span className="r7-avatar large">{home?"TA":"AO"}</span><div className="r7-profile-name"><h2>{name}</h2><span>{home?"SS1":STUDENT.year}</span><span>{home?"Learns at home":STUDENT.school}</span></div><small className="r7-signin">{home?"Signs in with phone and password":"Signs in with a school code"}</small><button className="r7-secondary" onClick={()=>go("7.7")}>Edit profile <Pencil size={14}/></button></section>
+    <section className="r7-profile-hero"><div className="r7-confetti"/><span className="r7-avatar large">{initials}</span><div className="r7-profile-name"><h2>{name}</h2><span>{year}</span><span>{school}</span></div><small className="r7-signin">{home?"Signs in with phone and password":"Signs in with a school code"}</small><button className="r7-secondary" onClick={()=>go("7.7")}>Edit profile <Pencil size={14}/></button></section>
     <div className="r7-me-grid"><div>
-        <Group title="About me"><Row icon={UserRound} title="We call you" detail={home?"Tobi":"Amaka"} onClick={()=>go("7.7")}/><Row icon={BookOpen} title="School system" detail="Nigerian national curriculum" onClick={()=>go("7.7")}/><Row icon={Sparkles} title="Subjects you enjoy" detail="English" onClick={()=>go("7.7")}/><Row icon={CircleHelp} title="Subjects you find tough" detail="Mathematics" onClick={()=>go("7.7")}/>{!home&&<Row icon={FileText} title="My terms" detail="Your report for each term, view only" onClick={()=>go("7.17")}/>}{home&&<Row icon={GraduationCap} title="Your SS stream" detail="Not placed yet · optional" onClick={()=>go("7.3")}/>}</Group>
+        <Group title="About me"><Row icon={UserRound} title="We call you" detail={home?"Tobi":(profile?.profile.full_name.split(" ")[0]??"Amaka")} onClick={()=>go("7.7")}/><Row icon={BookOpen} title="School system" detail="Nigerian national curriculum" onClick={()=>go("7.7")}/><Row icon={Sparkles} title="Subjects you enjoy" detail={(profile?.profile.subjects.subject_you_enjoy??[]).join(", ")||"Not set"} onClick={()=>go("7.7")}/><Row icon={CircleHelp} title="Subjects you find tough" detail={(profile?.profile.subjects.subject_you_dont_enjoy??[]).join(", ")||"Not set"} onClick={()=>go("7.7")}/>{!home&&<Row icon={FileText} title="My terms" detail="Your report for each term, view only" onClick={()=>go("7.17")}/>}{home&&<Row icon={GraduationCap} title="Your SS stream" detail="Not placed yet · optional" onClick={()=>go("7.3")}/>}</Group>
       {home&&<section className="r7-card r7-guardian"><div className="r7-guardian-avatar">MA</div><div><b>Mrs Adeyemi</b><small>{inviteState==="pending"?"Invite sent · waiting for Mrs Adeyemi":"Invite cancelled"}</small></div><span className="r7-invite-status">{inviteState==="pending"?"⌛ Waiting":"Cancelled"}</span><p>{inviteState==="pending"?<>We sent an email to <b>t.adeyemi@gmail.com</b>. Nothing is shared until they accept.</>:"You can invite a Guardian again at any time."}</p>{inviteNotice&&<small className="r7-invite-notice" role="status">{inviteNotice}</small>}{inviteState==="pending"&&<div className="r7-inline-actions"><button onClick={()=>go("7.11")}>Preview what they’ll see</button><button onClick={()=>setInviteNotice("Invite email sent again.")}>Send again</button><button onClick={()=>{setInviteState("cancelled");setInviteNotice("")}}>Cancel invite</button></div>}</section>}
       <Group title="Privacy"><Row icon={Eye} title="Who sees my progress" detail={home?"Only you, until Mrs Adeyemi accepts":"Your teachers, school and guardians"} onClick={()=>go("7.10")}/>{home&&<Row icon={UserRound} title="What Mrs Adeyemi will see" detail="A preview of her view" onClick={()=>go("7.11")}/>}<Row icon={ShieldCheck} title="What OpexA knows about me" detail="Everything we keep, in plain words" onClick={()=>go("7.12")}/><Row icon={LockKeyhole} title="Our promises" detail="How we look after your data" onClick={()=>go("7.13")}/></Group>
     </div><div>
-      <Group title="Account">{home?<><Row icon={Bell} title="Phone number" detail="+234 803 000 0000" onClick={()=>go("7.7")}/><Row icon={LockKeyhole} title="Change password" detail="Last changed in October" onClick={()=>go("7.8")}/></>:<><Row icon={LockKeyhole} title="School sign-in code" detail="OPX-482-913 · for 2026/27 · keep it private" onClick={()=>go("7.14b")}/><Row icon={CircleHelp} title="Lost your card?" detail="How to get a new one" onClick={()=>go("7.14b")}/></>}</Group>
+      <Group title="Account">{home?<><Row icon={Bell} title="Phone number" detail={phone} onClick={()=>go("7.7")}/><Row icon={LockKeyhole} title="Change password" detail="Last changed in October" onClick={()=>go("7.8")}/></>:<><Row icon={LockKeyhole} title="School sign-in code" detail="OPX-482-913 · for 2026/27 · keep it private" onClick={()=>go("7.14b")}/><Row icon={CircleHelp} title="Lost your card?" detail="How to get a new one" onClick={()=>go("7.14b")}/></>}</Group>
       <section className="r7-section"><h3>Appearance</h3><div className="r7-segment">{[["System",CircleHelp],["Light",Sun],["Dark",Moon]].map(([label,Icon])=><button key={label as string} className={appearance===label?"selected":""} onClick={()=>{const value=label as "System"|"Light"|"Dark";setAppearance(value);applyAppearance(value)}}><Icon size={14}/>{label as string}</button>)}</div></section>
       <Group title="Settings"><ToggleRow icon={Moon} title="Low-data mode" detail={lowData?"On · animations and large images wait for a tap":"Off · turn on for slow or costly data"} checked={lowData} onClick={()=>{setLowData((value)=>{saveLowData(!value);return !value})}}/><Row icon={Bell} title="Notifications" detail="Daily at 2:00 pm · quiet hours on" onClick={()=>go("7.9")}/></Group>
       <Group title="Accessibility">{["Larger text","Reduce motion","Slower voice"].map((label,i)=><ToggleRow key={label} icon={i===0?Search:i===1?Sparkles:BookOpen} title={label} detail={["Makes text bigger across OpexA","Fewer animations across OpexA","Listen reads teaching more slowly"][i]} checked={access[i]} onClick={()=>setAccess(access.map((v,j)=>j===i?!v:v))}/>)}</Group>

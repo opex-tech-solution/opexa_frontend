@@ -1,5 +1,6 @@
 "use client";
 
+import {useEffect, useState} from "react";
 import {useRouter} from "next/navigation";
 import {
   ArrowRight, Bell, BookOpen, Check, ChevronRight, CircleHelp, House, Info,
@@ -7,6 +8,9 @@ import {
 } from "lucide-react";
 import {useAppGo} from "@/lib/use-app-go";
 import { EdgeFailureCard } from "@/components/edge-error-screen";
+import {useAuth} from "@/lib/auth-context";
+import {api} from "@/lib/api";
+import type {WhatOpexaKnows, LearningMap} from "@/lib/types";
 
 /* ================= Shell ================= */
 
@@ -672,6 +676,15 @@ export function MapScreens({view}: {view: MapView}) {
     else router.push(v === "5.2" ? "/map" : `/map?view=${v}`);
   };
 
+  const {user} = useAuth();
+  const [profile, setProfile] = useState<WhatOpexaKnows | null>(null);
+  const [liveMap, setLiveMap] = useState<LearningMap | null>(null);
+  useEffect(() => {
+    if (!user) return;
+    api.get<WhatOpexaKnows>(`/v1/learners/${user.user_id}/what-opexa-knows`).then(setProfile).catch(() => {});
+    api.get<LearningMap>(`/v1/learners/${user.user_id}/map`).then(setLiveMap).catch(() => {});
+  }, [user]);
+
   const isPanel = view in PANELS;
   const isTour = view === "5.8a" || view === "5.8b" || view === "5.8c";
   const isSubject = view === "5.9";
@@ -690,8 +703,35 @@ export function MapScreens({view}: {view: MapView}) {
     cfg = VIEWS[view] ?? VIEWS["5.2"];
   }
 
-  const bands = cfg.layout === "ss1" ? ss1Bands(cfg.states, cfg.next) : jss2Bands(cfg.states, cfg.next, cfg.inferred);
-  const learner = cfg.layout === "ss1" ? LEARNER_SS1 : LEARNER;
+  const statusToBrick: Record<string, BrickState> = {
+    locked: "locked", available: "unchecked", in_progress: "building", completed: "solid", mastered: "mastered",
+  };
+  let liveStates: Record<string, BrickState> | null = null;
+  let liveNext: string | undefined;
+  if (liveMap) {
+    liveStates = {};
+    for (const stream of liveMap.streams) {
+      for (const block of stream.blocks) {
+        for (const topic of block.topics) {
+          liveStates[topic.name] = statusToBrick[topic.status] ?? "unchecked";
+          if (!liveNext && (topic.status === "in_progress" || topic.status === "available")) {
+            liveNext = topic.name;
+          }
+        }
+      }
+    }
+  }
+  const effectiveStates = liveStates ?? cfg.states;
+  const effectiveNext = liveNext ?? cfg.next;
+  const bands = cfg.layout === "ss1"
+    ? ss1Bands(effectiveStates, effectiveNext)
+    : jss2Bands(effectiveStates, effectiveNext, cfg.inferred);
+  const liveLearner = profile ? {
+    name: profile.profile.full_name,
+    sub: `${profile.profile.class}${profile.profile.school_name ? " · " + profile.profile.school_name : ""}`,
+    initials: profile.profile.full_name.split(" ").map((w: string) => w[0]).join("").slice(0, 2).toUpperCase(),
+  } : null;
+  const learner = liveLearner ?? (cfg.layout === "ss1" ? LEARNER_SS1 : LEARNER);
   const summary = panel ? panel.summary : cfg.summary;
   const whenIndex = panel?.whenIndex ?? cfg.whenIndex ?? 0;
 
