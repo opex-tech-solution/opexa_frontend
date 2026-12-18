@@ -204,3 +204,22 @@ html.opexa-dark .r7-faq-row{border-color:#58483a}
 html.opexa-dark .r7-answer{background:#29354b}
 html.opexa-dark .r7-search input{background:transparent;color:#f8f1eb}
 
+/* ── Toast ── */
+.opexa-toast-portal{position:fixed;top:0;left:0;right:0;z-index:9999;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 0;gap:8px;pointer-events:none}
+.opexa-toast{pointer-events:all;display:flex;align-items:flex-start;gap:10px;width:min(400px,100%);padding:13px 16px 13px 14px;border-radius:18px;background:rgba(30,28,26,.9);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);color:#f8f1eb;font-family:var(--font-jakarta),Arial,sans-serif;font-size:14px;font-weight:500;line-height:1.45;box-shadow:0 10px 36px rgba(0,0,0,.26),0 2px 8px rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.08);cursor:pointer;animation:toast-in .46s cubic-bezier(.34,1.56,.64,1) both;will-change:transform,opacity;user-select:none}
+.opexa-toast.leaving{animation:toast-out .28s cubic-bezier(.4,0,1,1) both}
+.opexa-toast-icon{flex:none;display:flex;align-items:center;margin-top:1px}
+.opexa-toast-msg{flex:1;min-width:0}
+html:not(.opexa-dark) .opexa-toast{background:rgba(255,254,252,.94);color:#1c1a18;box-shadow:0 10px 36px rgba(0,0,0,.12),0 2px 8px rgba(0,0,0,.08),0 0 0 1px rgba(0,0,0,.07)}
+@keyframes toast-in{from{opacity:0;transform:translateY(-28px) scale(.88)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes toast-out{from{opacity:1;transform:translateY(0) scale(1)}to{opacity:0;transform:translateY(-18px) scale(.92)}}
+@media(max-width:480px){.opexa-toast{width:calc(100vw - 32px)}}
+
+/* ── OTP code boxes ── */
+.code-boxes input{transition:border-color .15s,box-shadow .15s,background .15s,transform .15s,color .15s}
+.code-boxes input.has-digit{border-color:var(--blue)!important;background:#eef3fc;color:var(--blue);animation:otp-pop .35s cubic-bezier(.34,1.56,.64,1) both}
+.code-boxes input:focus:not(.has-digit){border-color:var(--blue);box-shadow:0 0 0 3px rgba(45,88,162,.13);transform:scale(1.04)}
+@keyframes otp-pop{0%{transform:scale(1)}40%{transform:scale(1.18)}70%{transform:scale(.96)}100%{transform:scale(1)}}
+html.opexa-dark .code-boxes input{background:#3b2a18;border-color:#58483a;color:#f8f1eb}
+html.opexa-dark .code-boxes input.has-digit{background:#29354b;border-color:#80b4ff;color:#80b4ff}
+html.opexa-dark .code-boxes input:focus:not(.has-digit){border-color:#80b4ff;box-shadow:0 0 0 3px rgba(128,180,255,.15)}

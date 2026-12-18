@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useToast } from "@/components/toast";
 import { Building2, Blocks, Check, Home, LockKeyhole, UserRound, Eye, Clock3, CircleHelp, RotateCcw, Hourglass } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -27,6 +28,7 @@ export function OnboardingScreens({ screen, go, path, setPath }: {
 }) {
   const { setUser } = useAuth();
   const router = useRouter();
+  const toast = useToast();
 
   const [selectedPath, setSelectedPath] = useState<Path>(path);
   const [className, setClassName] = useState("JSS2");
@@ -39,7 +41,6 @@ export function OnboardingScreens({ screen, go, path, setPath }: {
   const [fullName, setFullName] = useState("");
   const [nickName, setNickName] = useState("");
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
 
   const toggle = (value: string, list: string[], setList: (values: string[]) => void) =>
     setList(list.includes(value) ? list.filter((item) => item !== value) : [...list, value]);
@@ -66,8 +67,8 @@ export function OnboardingScreens({ screen, go, path, setPath }: {
   const handleCreateAccount = async () => {
     const phone = ssGet("opexa:auth:phone");
     const password = ssGet("opexa:signup:password");
-    if (!phone || !password) { setError("Session expired. Please start again."); go("1.4"); return; }
-    setLoading(true); setError("");
+    if (!phone || !password) { toast.error("Session expired. Please start again."); go("1.4"); return; }
+    setLoading(true);
     try {
       const data = await api.post<SessionUser>("/v1/auth/signup", {
         phone,
@@ -83,7 +84,7 @@ export function OnboardingScreens({ screen, go, path, setPath }: {
       setUser(data);
       router.push("/today");
     } catch (err: any) {
-      setError(err.status === 409 ? "An account with that number already exists." : "Something went wrong. Try again.");
+      toast.error(err.status === 409 ? "An account with that number already exists." : "Something went wrong. Try again.");
     } finally {
       setLoading(false);
     }
@@ -117,7 +118,6 @@ export function OnboardingScreens({ screen, go, path, setPath }: {
       {invited && <div className="guardian-card invite-ready"><b><Hourglass/> Invite ready</b><p>{guardianName || "Guardian"} · +234 803 111 2222</p><small>We&rsquo;ll text them an invite when you finish. Nothing is shared until they accept.</small><Button variant="link" className="text-link" onClick={()=>setInvited(false)}>Remove</Button></div>}
       {footer(invited ? "Continue" : "Continue on my own")}</div>}
     {screen === "2.7" && <div className="onboarding-form ready-form"><div className="block-mark"><Blocks/></div><h1>Let&rsquo;s find out where your blocks are</h1><p className="sub">Next is a short Maths check.</p><div className="ready-card"><div><Clock3/><span>About 10 to 15 minutes</span></div><div><Check/><span>No grades and no rankings</span></div><div><CircleHelp/><span>&ldquo;I don&rsquo;t know&rdquo; is a fine answer</span></div><div><RotateCcw/><span>Stop anytime and pick up where you left off</span></div></div>
-      {error && <p style={{color:"var(--color-error,#e74c3c)",fontSize:14,marginBottom:8}}>{error}</p>}
-      <div className="ready-actions"><Button variant="link" className="text-link" disabled={loading} onClick={()=>{if(!loading){handleCreateAccount().then(()=>router.push("/today")).catch(()=>{});}}} >I&rsquo;ll do it later</Button><Button className="primary" disabled={loading} onClick={handleCreateAccount}>{loading ? "Creating account…" : "Start my first check"}</Button></div></div>}
+<div className="ready-actions"><Button variant="link" className="text-link" disabled={loading} onClick={()=>{if(!loading){handleCreateAccount().then(()=>router.push("/today")).catch(()=>{});}}} >I&rsquo;ll do it later</Button><Button className="primary" disabled={loading} onClick={handleCreateAccount}>{loading ? "Creating account…" : "Start my first check"}</Button></div></div>}
   </div>;
 }

@@ -9,6 +9,7 @@ import "./readiness.css";
 import "./edge-states.css";
 import { ThemeSync } from "@/components/theme-sync";
 import { AuthProvider } from "@/lib/auth-context";
+import { ToastProvider } from "@/components/toast";
 
 const jakartaSans = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
@@ -32,7 +33,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${jakartaSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col"><Suspense fallback={null}><ThemeSync/></Suspense><AuthProvider>{children}</AuthProvider></body>
+      <body className="min-h-full flex flex-col"><Suspense fallback={null}><ThemeSync/></Suspense><AuthProvider><ToastProvider>{children}</ToastProvider></AuthProvider></body>
     </html>
   );
 }

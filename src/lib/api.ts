@@ -12,7 +12,11 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     throw err;
   }
   const text = await res.text();
-  return text ? JSON.parse(text) : (undefined as T);
+  try {
+    return text ? JSON.parse(text) : (undefined as T);
+  } catch {
+    return undefined as T;
+  }
 }
 
 export const api = {
