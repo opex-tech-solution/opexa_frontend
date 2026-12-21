@@ -10,6 +10,7 @@ export function AuthPage({ screen }: { screen: AuthScreen }) {
   const go = useAppGo();
   const router = useRouter();
   const back = backHrefFor(screen);
+
   return (
     <AuthenticationLayout screen={screen} onBack={back ? () => router.push(back) : undefined}>
       <AuthScreens screen={screen} go={go} />

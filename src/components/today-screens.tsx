@@ -1,6 +1,6 @@
 "use client";
 
-import {useState, type ReactNode} from "react";
+import {useState, useEffect, type ReactNode} from "react";
 import {useRouter} from "next/navigation";
 import type {LucideIcon} from "lucide-react";
 import type {AuthScreen} from "@/components/auth-layout";
@@ -508,10 +508,14 @@ function Dashboard({screen, go, overlay, offline = false, lowData = false, liveL
   const router = useRouter();
   const L = liveLearner ?? LEARNER;
   const firstName = L.name.split(" ")[0];
-  const hour = new Date().getHours();
-  const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
-  const now = new Date();
-  const dateStr = now.toLocaleDateString("en-GB", {weekday:"long", day:"numeric", month:"long"}).toUpperCase();
+  const [greeting, setGreeting] = useState("Good morning");
+  const [dateStr, setDateStr] = useState("");
+  useEffect(() => {
+    const now = new Date();
+    const hour = now.getHours();
+    setGreeting(hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening");
+    setDateStr(now.toLocaleDateString("en-GB", {weekday:"long", day:"numeric", month:"long"}).toUpperCase());
+  }, []);
   const d = DASH[screen] ? {...DASH[screen], date: dateStr, title: `${greeting}, ${firstName}`} : {date: dateStr, title: `${greeting}, ${firstName}`};
   const bell = (
     <button type="button" className="td-icon-btn" style={{position:"relative"}} onClick={() => go("4.6")} aria-label="Notifications">

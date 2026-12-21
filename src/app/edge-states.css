@@ -223,3 +223,15 @@ html:not(.opexa-dark) .opexa-toast{background:rgba(255,254,252,.94);color:#1c1a1
 html.opexa-dark .code-boxes input{background:#3b2a18;border-color:#58483a;color:#f8f1eb}
 html.opexa-dark .code-boxes input.has-digit{background:#29354b;border-color:#80b4ff;color:#80b4ff}
 html.opexa-dark .code-boxes input:focus:not(.has-digit){border-color:#80b4ff;box-shadow:0 0 0 3px rgba(128,180,255,.15)}
+
+/* ── Google auth button & OR divider ── */
+.google-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:48px;padding:0 20px;border-radius:14px;border:1.5px solid #e2d9d4;background:#fff;color:#3b2c1c;font:600 14px var(--font-jakarta),Arial,sans-serif;text-decoration:none;transition:background .15s,border-color .15s,box-shadow .15s;cursor:pointer}
+.google-btn:hover{background:#faf7f5;border-color:#c8bdb7;box-shadow:0 2px 8px rgba(0,0,0,.07)}
+.google-btn:active{background:#f3ede9;transform:scale(.99)}
+.auth-or{display:flex;align-items:center;gap:10px;margin:4px 0}
+.auth-or span{flex:1;height:1px;background:#e2d9d4}
+.auth-or small{flex:none;font-size:12px;color:#9d8d84;font-weight:500}
+html.opexa-dark .google-btn{background:#2a2520;border-color:#4a3f38;color:#f0e9e3}
+html.opexa-dark .google-btn:hover{background:#322b25;border-color:#5c4f46}
+html.opexa-dark .auth-or span{background:#3d342d}
+html.opexa-dark .auth-or small{color:#7a6e68}
