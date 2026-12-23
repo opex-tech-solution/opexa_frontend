@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff, Search, Target, TrendingUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -85,7 +85,7 @@ export function WelcomeScreen({ go }: { go: Go }) {
       </div>
       <div className="welcome-actions">
         {action("Get started", "1.4")}
-        {action("Log in", "1.2")}
+        <Button className="secondary" onClick={() => go("1.2")}>Log in</Button>
       </div>
       <p className="fine">
         For JSS1 to SS3 learners, at school or at home. Mathematics first; English and Physics are
@@ -106,6 +106,22 @@ export function AuthScreens({ screen, go }: { screen: AuthScreen; go: Go }) {
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
   const [shared, setShared] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [resendSeconds, setResendSeconds] = useState(0);
+
+  // Reset OTP state when entering OTP screens
+  useEffect(() => {
+    if (screen === "1.5" || screen === "1.7") {
+      setCodes(["", "", "", "", "", ""]);
+      setResendSeconds(42);
+    }
+  }, [screen]);
+
+  // Resend countdown
+  useEffect(() => {
+    if (resendSeconds <= 0) return;
+    const t = setInterval(() => setResendSeconds(s => s - 1), 1000);
+    return () => clearInterval(t);
+  }, [resendSeconds]);
 
   // Form field state
   const [phoneNumber, setPhoneNumber] = useState("");
@@ -293,7 +309,15 @@ export function AuthScreens({ screen, go }: { screen: AuthScreen; go: Go }) {
   const codeFooter = (changeTo: AuthScreen) => (
     <>
       <div className="resend">
-        Didn&rsquo;t get it? <b>Resend in 0:42</b>
+        {resendSeconds > 0 ? (
+          <>Didn&rsquo;t get it? <b>Resend in 0:{String(resendSeconds).padStart(2, "0")}</b></>
+        ) : (
+          <>Didn&rsquo;t get it?{" "}
+            <Button variant="link" className="text-link" disabled={loading} onClick={handleResend}>
+              Resend code
+            </Button>
+          </>
+        )}
       </div>
       <hr />
       <div className="wrong-number">
@@ -370,7 +394,9 @@ export function AuthScreens({ screen, go }: { screen: AuthScreen; go: Go }) {
       ssSet(SS_OTP, otp_code);
       go("2.1");
     } catch (err: any) {
-      toast.error(err.status === 401 ? "Code has expired. Request a new one." : err.status === 404 ? "Wrong code. Check your messages." : "Something went wrong. Try again.");
+      toast.error(err.status === 401 ? "Code has expired. Tap Resend." : err.status === 404 ? "Wrong code. Try again." : "Something went wrong. Try again.");
+      setCodes(["", "", "", "", "", ""]);
+      setTimeout(() => inputRefs.current[0]?.focus(), 100);
     } finally {
       setLoading(false);
     }
@@ -409,6 +435,27 @@ export function AuthScreens({ screen, go }: { screen: AuthScreen; go: Go }) {
     }
   };
 
+  const handleResend = async () => {
+    const phone = ssGet(SS_PHONE);
+    if (!phone) { toast.error("Session expired. Start again."); go(screen === "1.5" ? "1.4" : "1.6"); return; }
+    setLoading(true);
+    try {
+      if (screen === "1.5") {
+        await api.post("/v1/auth/otp/send", { phone_number: phone });
+      } else {
+        await api.post("/v1/auth/otp/send-reset", { phone_number: phone });
+      }
+      setCodes(["", "", "", "", "", ""]);
+      setResendSeconds(42);
+      setTimeout(() => inputRefs.current[0]?.focus(), 100);
+      toast.error("New code sent to your number.");
+    } catch {
+      toast.error("Couldn't resend. Try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   // Screen 1.7: just store OTP code and navigate to 1.8
   const handleForgotVerifyOtp = () => {
     const otp_code = codes.join("");
@@ -420,7 +467,7 @@ export function AuthScreens({ screen, go }: { screen: AuthScreen; go: Go }) {
   // ── Render ────────────────────────────────────────────────────────────────
 
   return (
-    <div className="form-content">
+    <div key={screen} className="form-content">
       {(screen === "1.2" || screen === "1.3") && (
         <>
           <Heading title="Welcome back" sub="Log in the way you signed up." />

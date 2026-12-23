@@ -36,7 +36,7 @@ export function WelcomeCarousel() {
       {slides.map((slide, i) => (
         <div key={slide.src} className={`carousel-slide${i === index ? " active" : ""}`} aria-hidden={i !== index}>
           <div className="carousel-illustration">
-            <Image src={slide.src} alt={slide.title} fill sizes="420px" />
+            <Image src={slide.src} alt={slide.title} fill sizes="(max-width:650px) 100vw, 420px" priority={i === 0} />
           </div>
           <div className="carousel-caption">
             <b>{slide.title}</b>

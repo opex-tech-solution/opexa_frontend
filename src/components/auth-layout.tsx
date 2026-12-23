@@ -122,6 +122,10 @@ export function AuthenticationLayout({ screen, onBack, children }: {
       </>}
     </aside>
     <section className="content-panel">
+      {!welcome && (
+        /* eslint-disable-next-line @next/next/no-img-element */
+        <div className="mob-brand"><img src="/images/opexa-wordmark.svg" alt="OpexA" className="mob-logo" /></div>
+      )}
       {!welcome && onBack && <button className="back" onClick={onBack}>Back <ArrowLeft size={17}/></button>}
       {children}
     </section>
@@ -141,7 +145,7 @@ function PanelArt({ screen }: { screen: AuthScreen }) {
     <div className="panel-content">
       {(screen === "1.2" || screen === "1.3") && <>
         <div className="panel-illustration">
-          <Image src="/images/illustration-what-you-know.png" alt="What you really know" fill sizes="435px" />
+          <Image src="/images/illustration-what-you-know.png" alt="What you really know" fill sizes="(max-width:650px) 0px, 435px" priority />
         </div>
         <PanelCaption title="Welcome back" text="Log in the way you signed up, and pick up where you left off." />
       </>}
